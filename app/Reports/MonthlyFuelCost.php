@@ -50,4 +50,12 @@ class MonthlyFuelCost implements ReportContract
     {
         return 'Custo Mensal de Combustível por Veículo';
     }
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return FuelSupplier::count();
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de abastecimentos';
+    }
 }

@@ -57,4 +57,12 @@ class DriverWithFineVehicles implements ReportContract
     {
         return 'Multas por Motorista';
     }
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return VehicleFine::count();
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de multas';
+    }
 }

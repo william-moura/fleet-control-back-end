@@ -64,4 +64,12 @@ class TotalCostByVehicle implements ReportContract
     {
         return 'Custo Total por Veículo';
     }
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return Vehicle::count();
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de veículos';
+    }
 }

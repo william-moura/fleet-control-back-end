@@ -62,4 +62,12 @@ class ConsuptionByVehicle implements ReportContract
     {
         return 'Consumo por Veículo';
     }
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return FuelSupplier::count();
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de abastecimentos';
+    }
 }

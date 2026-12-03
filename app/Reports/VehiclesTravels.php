@@ -5,24 +5,14 @@ namespace App\Reports;
 use App\Contracts\ReportContract;
 use App\DTOs\GenerateReportDTO;
 use App\Models\Viagem;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class VehiclesTravels implements ReportContract
 {
     public function getDados(GenerateReportDTO $dto): Collection
     {
-        $result = Viagem::query()
-            ->with(['vehicle', 'driver'])
-            // ->whereBetween('viagem_data_hora_saida', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')])
-            ->when($dto->startDate, function($query) use ($dto) {
-                $query->whereBetween('viagem_data_hora_saida', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
-            })
-            ->when($dto->driverId !== null, function($query) use ($dto) {
-                $query->where('driver_id', $dto->driverId);
-            })
-            ->when($dto->vehicleIds !== null, function($query) use ($dto) {
-                $query->whereIn('vehicle_id', $dto->vehicleIds);
-            })
+        $result = $this->buildQuery($dto)
             ->get()
             ->map(fn(Viagem $viagem) => [
                 'vehicle' => $viagem->vehicle->vehicle_plate,
@@ -52,5 +42,33 @@ class VehiclesTravels implements ReportContract
     public function getTitle(): string
     {
         return 'Relatório de utilização';
+    }
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return $this->buildQuery($dto)->sum('distancia_Km');
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de Kms percorridos';
+    }
+
+    private function buildQuery(GenerateReportDTO $dto): Builder
+    {
+        return Viagem::query()
+            ->with(['vehicle', 'driver'])
+            // ->whereBetween('viagem_data_hora_saida', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')])
+            ->when($dto->startDate, function($query) use ($dto) {
+                $query->whereBetween('viagem_data_hora_saida', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
+            })
+            ->when($dto->driverId !== null, function($query) use ($dto) {
+                $query->where('driver_id', $dto->driverId);
+            })
+            ->when($dto->vehicleIds !== null, function($query) use ($dto) {
+                $query->whereIn('vehicle_id', $dto->vehicleIds);
+            });
+    }
+    public function getTotalKms(GenerateReportDTO $dto): ?int
+    {
+        return $this->buildQuery($dto)->sum('distancia_Km');
     }
 }

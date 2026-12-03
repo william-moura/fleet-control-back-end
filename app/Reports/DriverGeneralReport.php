@@ -28,8 +28,7 @@ class DriverGeneralReport implements ReportContract
                 'total_kilometers' => $driver->vehicleFines->sum('vehicle_fine_distance'),
                 'total_fines' => $driver->vehicleFines->sum('vehicle_fine_amount'),
                 'total_points' => $driver->vehicleFines->sum('vehicle_fine_points'),
-                'occurrences' => $driver->vehicleFines->pluck('vehicle_fine_notes')->implode(', '),
-                'cnh' => $driver->driver_registered_number,
+                'occurrences' => $driver->vehicleFines->pluck('vehicle_fine_notes')->implode(', '),                
             ]);
         return new Collection($result);
     }
@@ -49,5 +48,13 @@ class DriverGeneralReport implements ReportContract
     public function getTitle(): string
     {
         return 'Relatório geral de motoristas';
+    }
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return Driver::count();
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de motoristas';
     }
 }

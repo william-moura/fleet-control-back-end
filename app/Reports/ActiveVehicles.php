@@ -63,4 +63,13 @@ class ActiveVehicles implements ReportContract
             default => $status,
         };
     }
+
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return Vehicle::count();
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de veículos';
+    }
 }
