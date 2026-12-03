@@ -17,6 +17,9 @@ class ActiveVehicles implements ReportContract
             ->when($dto->brandId !== null, function ($query) use ($dto) {
                 $query->where('vehicles.brand_id', $dto->brandId);
             })
+            ->when($dto->startDate !== null && $dto->endDate !== null, function($query) use ($dto) {
+                $query->whereBetween('vehicles.vehicle_purchase_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
+            })
             ->get()
             ->map(fn(object $vehicle) => [
                 'vehicle_plate' => $vehicle->vehicle_plate,
