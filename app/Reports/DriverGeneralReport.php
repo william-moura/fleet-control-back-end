@@ -14,7 +14,7 @@ class DriverGeneralReport implements ReportContract
         $result = Driver::query()
             ->with(['vehicles', 'vehicleFines', 'trips'])
             ->when($dto->startDate, function($query) use ($dto) {
-                $query->whereBetween('driver_hire_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
+                $query->whereBetween('driver_admission_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
             })
             ->when($dto->driverId !== null, function($query) use ($dto) {
                 $query->where('drivers.id', $dto->driverId);
@@ -22,7 +22,7 @@ class DriverGeneralReport implements ReportContract
             ->get()
             ->map(fn(Driver $driver) => [
                 'driver' => $driver->driver_name,
-                'driver_hire_date' => $driver->driver_hire_date,
+                'driver_hire_date' => $driver->driver_admission_date,
                 'driver_vehicles' => $driver->vehicles->pluck('vehicle_plate')->implode(', '),
                 'total_trips' => $driver->trips->count(),
                 'total_kilometers' => $driver->vehicleFines->sum('vehicle_fine_distance'),
