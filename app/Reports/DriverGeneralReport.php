@@ -22,7 +22,7 @@ class DriverGeneralReport implements ReportContract
             ->get()
             ->map(fn(Driver $driver) => [
                 'driver' => $driver->driver_name,
-                'driver_hire_date' => $driver->driver_admission_date,
+                'cnh' => $driver->driver_license_number . ' / ' . $driver->driver_license_category,
                 'driver_vehicles' => $driver->vehicles->pluck('vehicle_plate')->implode(', '),
                 'total_trips' => $driver->trips->count(),
                 'total_kilometers' => $driver->vehicleFines->sum('vehicle_fine_distance'),
