@@ -56,6 +56,12 @@
                     
                 </tr>
             @endforeach
+            @if($contador !== null)
+            <tr>
+                <td colspan="{{ count($headings) }}">{{ $titleContador }}</td>
+                <td>{{ $contador }}</td>
+            </tr>
+            @endif
         </tbody>
     </table>
 

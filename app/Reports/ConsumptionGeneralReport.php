@@ -55,4 +55,12 @@ class ConsumptionGeneralReport implements ReportContract
         return 'Relatório de Consumo Geral';
     }
 
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return FuelSupplier::count();
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de abastecimentos';
+    }
 }

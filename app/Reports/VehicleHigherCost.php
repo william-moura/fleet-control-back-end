@@ -49,4 +49,12 @@ class VehicleHigherCost implements ReportContract
     {
         return 'Veículos com Maior Custo';
     }
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return Vehicle::count();
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de veículos';
+    }
 }

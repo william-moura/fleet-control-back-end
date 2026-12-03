@@ -98,6 +98,8 @@ class ReportService
             'headings' => $headings,
             'startDate' => $dto->startDate?->format('d/m/Y'),
             'endDate' => $dto->endDate?->format('d/m/Y'),
+            'contador' => $reportStrategy->getContador($dto),
+            'titleContador' => $reportStrategy->getTitleContador(),
         ]);
         $pdf->setPaper('a4', 'portrait');
         return $pdf;

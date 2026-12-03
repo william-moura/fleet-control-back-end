@@ -10,4 +10,6 @@ interface ReportContract
     public function getDados(GenerateReportDTO $dto): Collection;
     public function getHeadings(): array;
     public function getTitle(): string;
+    public function getContador(GenerateReportDTO $dto): ?int;
+    public function getTitleContador(): ?string;
 }

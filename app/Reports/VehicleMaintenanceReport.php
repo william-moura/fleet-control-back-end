@@ -50,4 +50,12 @@ class VehicleMaintenanceReport implements ReportContract
     {
         return 'Relatório de Manutenções de Veículos';
     }
+    public function getContador(GenerateReportDTO $dto): ?int
+    {
+        return MaintenanceControl::count();
+    }
+    public function getTitleContador(): ?string
+    {
+        return 'Total de manutenções';
+    }
 }
