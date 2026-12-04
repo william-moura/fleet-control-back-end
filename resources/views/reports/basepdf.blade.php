@@ -6,37 +6,55 @@
     <style>
         body { font-family: sans-serif; font-size: 12px; color: #333; }
         .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #04750e; padding-bottom: 10px; }
-        .footer { position: fixed; bottom: 0; width: 100%; text-align: right; font-size: 10px; }
+        .footer { position: fixed; bottom: 0; width: 100%; text-align: right; font-size: 10px; color: #666; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th { background-color: #04750e; color: white; padding: 10px; text-align: left; }
         td { padding: 8px; border-bottom: 1px solid #ddd; }
-        .zebra tr:nth-child(even) { background-color: #f2f2f2; }
+        .zebra tbody tr:nth-child(even) { background-color: #f2f2f2; }
         .text-right { text-align: right; }
+        
         .header-logo { text-align: center; }
-        .header-logo img { width: 200px; height: 150px; }
-        .header-logo h1 { font-size: 20px; font-weight: bold; color: #04750e; }
-        .header-logo p { font-size: 12px; color: #04750e; }
-        .header-logo { text-align: center; }
-        .header-logo img { width: 220px; height: 150px; }
-        .header-logo h1 { font-size: 20px; font-weight: bold; color: #04750e; }
-        .header-logo p { font-size: 12px; color: #04750e; }
+        .header-logo img { width: 220px; height: 150px; object-fit: contain; }
+        .header-logo h1 { font-size: 20px; font-weight: bold; color: #04750e; margin: 10px 0 5px; }
+        .header-logo p { font-size: 12px; color: #04750e; margin: 0; }
+
+        /* Estilização da linha de total/contador */
+        .total-row td {
+            background-color: #e6f4ea !important; /* Verde bem suave combinando com #04750e */
+            color: #04750e;
+            font-weight: bold;
+            font-size: 13px;
+            text-align: center;
+            padding: 12px 10px;
+            border-top: 2px solid #04750e;
+            border-bottom: 2px solid #04750e;
+        }
+
+        .total-badge {
+            display: inline-block;
+            background-color: #04750e;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-left: 8px;
+            font-size: 13px;
+        }
     </style>
 </head>
 <body>
     <div class="header">
         <div class="header-logo">
             @php
-    $path = public_path('images/log-final.jpeg');
-    $type = pathinfo($path, PATHINFO_EXTENSION);
-    $dataLogo = file_get_contents($path);
-    $base64 = 'data:image/' . $type . ';base64,' . base64_encode($dataLogo);
-@endphp
+                $path = public_path('images/log-final.jpeg');
+                $type = pathinfo($path, PATHINFO_EXTENSION);
+                $dataLogo = file_get_contents($path);
+                $base64 = 'data:image/' . $type . ';base64,' . base64_encode($dataLogo);
+            @endphp
 
-<img src="{{ $base64 }}" alt="Realiza Informática">
-            
+            <img src="{{ $base64 }}" alt="Realiza Informática">
+            <h1>Realiza Informática - {{ $title }}</h1>
+            <p>Período: {{ $startDate }} a {{ $endDate }}</p> 
         </div>
-        <h1>Realiza Informática - {{ $title }}</h1>
-        <p>Período: {{ $startDate }} a {{ $endDate }}</p> 
     </div>
 
     <table class="zebra">
@@ -52,17 +70,20 @@
                 <tr>
                     @foreach($headings as $key => $heading)
                         <td>{{ $item[$key] }}</td>
-                    @endforeach                    
-                    
+                    @endforeach
                 </tr>
             @endforeach
-            @if($contador !== null)
-            <tr>
-                <td colspan="{{ count($headings) }}">{{ $titleContador }}</td>
-                <td>{{ $contador }}</td>
-            </tr>
-            @endif
         </tbody>
+
+        @if($contador !== null)
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="{{ count($headings) }}">
+                    {{ $titleContador }}: <span class="total-badge">{{ $contador }}</span>
+                </td>
+            </tr>
+        </tfoot>
+        @endif
     </table>
 
     <div class="footer">
