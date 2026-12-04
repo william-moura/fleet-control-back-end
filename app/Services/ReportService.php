@@ -100,6 +100,8 @@ class ReportService
             'endDate' => $dto->endDate?->format('d/m/Y'),
             'contador' => $reportStrategy->getContador($dto),
             'titleContador' => $reportStrategy->getTitleContador(),
+            'total' => $reportStrategy->getTotal($dto),
+            'titleTotal' => $reportStrategy->getTitleTotal(),
         ]);
         $pdf->setPaper('a4', 'portrait');
         return $pdf;
@@ -111,6 +113,13 @@ class ReportService
         $data = $reportStrategy->getDados($dto);
         $title = $reportStrategy->getTitle();        
         $headings = $reportStrategy->getHeadings();
-        return Excel::download(new BaseExport($data, $headings), "relatorio_{$id}.xlsx");
+        return Excel::download(new BaseExport(
+            $data, 
+            $headings, 
+            $reportStrategy->getTitleContador(),
+            $reportStrategy->getContador($dto),
+            $reportStrategy->getTitleTotal(),
+            $reportStrategy->getTotal($dto)
+        ), "relatorio_{$id}.xlsx");
     }
 }
