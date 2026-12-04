@@ -6,20 +6,25 @@ use App\Contracts\ReportContract;
 use App\DTOs\GenerateReportDTO;
 use App\Models\MaintenanceControl;
 use App\Models\MaintenanceRelationService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class VehicleMaintenanceReport implements ReportContract
 {
+    private function getQuery(GenerateReportDTO $dto): Builder
+    {
+        return MaintenanceControl::query()
+        ->with(['vehicle', 'maintenanceRelationServices', 'supplier', 'maintenanceRelationServices.maintenanceService'])            
+        ->when($dto->startDate, function($query) use ($dto) {
+            $query->whereBetween('maintenance_control_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
+        })
+        ->when($dto->vehicleIds !== null, function($query) use ($dto) {
+            $query->whereIn('maintenance_control.vehicle_id', $dto->vehicleIds);
+        });
+    }
     public function getDados(GenerateReportDTO $dto): Collection
     {
-        $result = MaintenanceControl::query()
-            ->with(['vehicle', 'maintenanceRelationServices', 'supplier', 'maintenanceRelationServices.maintenanceService'])            
-            ->when($dto->startDate, function($query) use ($dto) {
-                $query->whereBetween('maintenance_control_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
-            })
-            ->when($dto->vehicleIds !== null, function($query) use ($dto) {
-                $query->whereIn('maintenance_control.vehicle_id', $dto->vehicleIds);
-            })
+        $result = $this->getQuery($dto)
             ->get()
             ->map(fn(MaintenanceControl $vehicleMaintenance) => [
                 'vehicle' => $vehicleMaintenance->vehicle->vehicle_plate . ' ' . $vehicleMaintenance->vehicle->vehicle_model ?? '',                
@@ -52,10 +57,18 @@ class VehicleMaintenanceReport implements ReportContract
     }
     public function getContador(GenerateReportDTO $dto): ?int
     {
-        return MaintenanceControl::count();
+        return $this->getQuery($dto)->count();
     }
     public function getTitleContador(): ?string
     {
         return 'Total de manutenções';
+    }
+    public function getTotal(GenerateReportDTO $dto): ?float
+    {
+        return $this->getQuery($dto)->sum('maintenance_control_total_cost');
+    }
+    public function getTitleTotal(): ?string
+    {
+        return 'Valor total de manutenções';
     }
 }

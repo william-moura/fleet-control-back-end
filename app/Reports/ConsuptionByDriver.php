@@ -54,10 +54,18 @@ class ConsuptionByDriver implements ReportContract
 
     public function getContador(GenerateReportDTO $dto): ?int
     {
-        return FuelSupplier::count();
+        return null;
     }
     public function getTitleContador(): ?string
     {
-        return 'Total de abastecimentos';
+        return null;
+    }
+    public function getTotal(GenerateReportDTO $dto): ?float
+    {
+        return null;
+    }
+    public function getTitleTotal(): ?string
+    {
+        return null;
     }
 }

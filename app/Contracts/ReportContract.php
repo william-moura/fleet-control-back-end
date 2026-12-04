@@ -12,4 +12,6 @@ interface ReportContract
     public function getTitle(): string;
     public function getContador(GenerateReportDTO $dto): ?int;
     public function getTitleContador(): ?string;
+    public function getTotal(GenerateReportDTO $dto): ?float;
+    public function getTitleTotal(): ?string;
 }

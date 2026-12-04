@@ -71,4 +71,12 @@ class VehiclesTravels implements ReportContract
     {
         return $this->buildQuery($dto)->sum('distancia_Km');
     }
+    public function getTotal(GenerateReportDTO $dto): ?float
+    {
+        return null;
+    }
+    public function getTitleTotal(): ?string
+    {
+        return 'Total de Kms percorridos';
+    }
 }

@@ -18,16 +18,26 @@
         .header-logo h1 { font-size: 20px; font-weight: bold; color: #04750e; margin: 10px 0 5px; }
         .header-logo p { font-size: 12px; color: #04750e; margin: 0; }
 
-        /* Estilização da linha de total/contador */
+        /* Estilização das linhas de total/contador no tfoot */
         .total-row td {
-            background-color: #e6f4ea !important; /* Verde bem suave combinando com #04750e */
+            background-color: #e6f4ea !important;
             color: #04750e;
             font-weight: bold;
             font-size: 13px;
             text-align: center;
-            padding: 12px 10px;
+            padding: 10px;
+            border-bottom: 1px solid #b7dfc1; /* Divisória suave entre as duas linhas */
+        }
+
+        /* Borda reforçada no topo da primeira linha de total */
+        .total-row:first-child td {
             border-top: 2px solid #04750e;
+        }
+
+        /* Borda reforçada na base da última linha de total */
+        .total-row:last-child td {
             border-bottom: 2px solid #04750e;
+            background-color: #d7eedd !important; /* Tom levemente mais forte na última linha para hierarquia */
         }
 
         .total-badge {
@@ -75,13 +85,23 @@
             @endforeach
         </tbody>
 
-        @if($contador !== null)
+        @if(($contador ?? null) !== null || ($total ?? null) !== null)
         <tfoot>
+            @if(($contador ?? null) !== null)
             <tr class="total-row">
                 <td colspan="{{ count($headings) }}">
                     {{ $titleContador }}: <span class="total-badge">{{ $contador }}</span>
                 </td>
             </tr>
+            @endif
+
+            @if(($total ?? null) !== null)
+            <tr class="total-row">
+                <td colspan="{{ count($headings) }}">
+                    {{ $titleTotal }}: <span class="total-badge">{{ $total }}</span>
+                </td>
+            </tr>
+            @endif
         </tfoot>
         @endif
     </table>

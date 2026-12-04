@@ -57,4 +57,12 @@ class DriverGeneralReport implements ReportContract
     {
         return 'Total de motoristas';
     }
+    public function getTotal(GenerateReportDTO $dto): ?float
+    {
+        return null;
+    }
+    public function getTitleTotal(): ?string
+    {
+        return null;
+    }
 }

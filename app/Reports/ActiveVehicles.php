@@ -5,21 +5,26 @@ namespace App\Reports;
 use App\Contracts\ReportContract;
 use App\DTOs\GenerateReportDTO;
 use App\Models\Vehicle;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class ActiveVehicles implements ReportContract
 {
+    private function getQuery(GenerateReportDTO $dto): Builder
+    {
+        return Vehicle::query()
+        ->with(['brand', 'fuelType', 'maxKilometer', 'secretarias'])
+        // ->where('vehicle_status', 1)
+        ->when($dto->brandId !== null, function ($query) use ($dto) {
+            $query->where('vehicles.brand_id', $dto->brandId);
+        })
+        ->when($dto->startDate !== null && $dto->endDate !== null, function($query) use ($dto) {
+            $query->whereBetween('vehicles.vehicle_purchase_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
+        });
+    }
     public function getDados(GenerateReportDTO $dto): Collection
     {
-        $result = Vehicle::query()
-            ->with(['brand', 'fuelType', 'maxKilometer', 'secretarias'])
-            // ->where('vehicle_status', 1)
-            ->when($dto->brandId !== null, function ($query) use ($dto) {
-                $query->where('vehicles.brand_id', $dto->brandId);
-            })
-            ->when($dto->startDate !== null && $dto->endDate !== null, function($query) use ($dto) {
-                $query->whereBetween('vehicles.vehicle_purchase_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
-            })
+        $result = $this->getQuery($dto)
             ->get()
             ->map(fn(object $vehicle) => [
                 'vehicle_plate' => $vehicle->vehicle_plate,
@@ -66,10 +71,18 @@ class ActiveVehicles implements ReportContract
 
     public function getContador(GenerateReportDTO $dto): ?int
     {
-        return Vehicle::count();
+        return $this->getQuery($dto)->count();
     }
     public function getTitleContador(): ?string
     {
         return 'Total de veículos';
+    }
+    public function getTotal(GenerateReportDTO $dto): ?float
+    {
+        return null;
+    }
+    public function getTitleTotal(): ?string
+    {
+        return null;
     }
 }

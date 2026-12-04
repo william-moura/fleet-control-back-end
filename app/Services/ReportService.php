@@ -100,6 +100,8 @@ class ReportService
             'endDate' => $dto->endDate?->format('d/m/Y'),
             'contador' => $reportStrategy->getContador($dto),
             'titleContador' => $reportStrategy->getTitleContador(),
+            'total' => $reportStrategy->getTotal($dto),
+            'titleTotal' => $reportStrategy->getTitleTotal(),
         ]);
         $pdf->setPaper('a4', 'portrait');
         return $pdf;
