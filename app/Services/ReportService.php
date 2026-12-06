@@ -109,17 +109,26 @@ class ReportService
 
     public function generateExcelReport(string $id, GenerateReportDTO $dto): BinaryFileResponse
     {
-        $reportStrategy = ReportFactory::make($id);
-        $data = $reportStrategy->getDados($dto);
-        $title = $reportStrategy->getTitle();        
-        $headings = $reportStrategy->getHeadings();
-        return Excel::download(new BaseExport(
-            $data, 
-            $headings, 
-            $reportStrategy->getTitleContador(),
-            $reportStrategy->getContador($dto),
-            $reportStrategy->getTitleTotal(),
-            $reportStrategy->getTotal($dto)
-        ), "relatorio_{$id}.xlsx");
+        try {
+            $reportStrategy = ReportFactory::make($id);
+            $data = $reportStrategy->getDados($dto);
+            $title = $reportStrategy->getTitle();        
+            $headings = $reportStrategy->getHeadings();
+            return Excel::download(new BaseExport(
+                $data, 
+                $headings, 
+                $reportStrategy->getTitleContador(),
+                $reportStrategy->getContador($dto),
+                $reportStrategy->getTitleTotal(),
+                $reportStrategy->getTotal($dto)
+            ), "relatorio_{$id}.xlsx");
+        } catch (\Throwable $e) {
+            dd([
+                'erro' => $e->getMessage(),
+                'arquivo' => $e->getFile(),
+                'linha' => $e->getLine(),
+            ]);
+        }
+        
     }
 }
