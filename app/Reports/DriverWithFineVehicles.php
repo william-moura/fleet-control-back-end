@@ -12,23 +12,7 @@ class DriverWithFineVehicles implements ReportContract
 {
     public function getDados(GenerateReportDTO $dto): Collection
     {
-        $result = VehicleFine::query()
-            ->with(['vehicle', 'driver'])
-            ->when($dto->startDate, function($query) use ($dto) {
-                $query->whereBetween('vehicle_fine_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
-            })
-            ->when($dto->driverId !== null, function($query) use ($dto) {
-                $query->where('vehicle_fines.driver_id', $dto->driverId);
-            })
-            ->when($dto->vehicleIds !== null && count($dto->vehicleIds) > 0, function($query) use ($dto) {
-                $query->whereIn('vehicle_fines.vehicle_id', $dto->vehicleIds);
-            })
-            ->join('vehicles', 'vehicles.id', '=', 'vehicle_fines.vehicle_id')
-            ->join('drivers', 'drivers.id', '=', 'vehicle_fines.driver_id')
-            ->select(['drivers.id', 'drivers.driver_name', 'vehicle_fines.vehicle_fine_amount', 'vehicle_fines.vehicle_id', 'vehicle_fines.driver_id', 'vehicle_fines.vehicle_fine_date', 'vehicle_fines.vehicle_fine_level', 'vehicle_fines.vehicle_fine_notes'])
-            ->selectRaw('SUM(vehicle_fines.vehicle_fine_amount) as total_fines, SUM(vehicle_fines.vehicle_fine_points) as total_points')
-            ->groupBy(['drivers.id', 'drivers.driver_name', 'vehicle_fines.vehicle_fine_amount', 'vehicle_fines.vehicle_id', 'vehicle_fines.driver_id', 'vehicle_fines.vehicle_fine_date', 'vehicle_fines.vehicle_fine_level', 'vehicle_fines.vehicle_fine_notes'])
-            ->orderBy('total_fines', 'desc')
+        $result = $this->getQuery($dto)
             ->get()        
             ->map(fn(VehicleFine $vehicleFine) => [
                 'driver' => $vehicleFine->driver_name?? 'Não informado',
@@ -59,7 +43,7 @@ class DriverWithFineVehicles implements ReportContract
     }
     public function getContador(GenerateReportDTO $dto): ?int
     {
-        return null;
+        return $this->getQuery($dto)->count();
     }
     public function getTitleContador(): ?string
     {
@@ -67,10 +51,30 @@ class DriverWithFineVehicles implements ReportContract
     }
     public function getTotal(GenerateReportDTO $dto): ?float
     {
-        return null;
+        return $this->getQuery($dto)->sum('total_fines');
     }
     public function getTitleTotal(): ?string
     {
-        return null;
+        return 'Valor Total de multas';
+    }
+    private function getQuery(GenerateReportDTO $dto): \Illuminate\Database\Query\Builder
+    {
+        return VehicleFine::query()
+        ->with(['vehicle', 'driver'])
+        ->when($dto->startDate, function($query) use ($dto) {
+            $query->whereBetween('vehicle_fine_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
+        })
+        ->when($dto->driverId !== null, function($query) use ($dto) {
+            $query->where('vehicle_fines.driver_id', $dto->driverId);
+        })
+        ->when($dto->vehicleIds !== null && count($dto->vehicleIds) > 0, function($query) use ($dto) {
+            $query->whereIn('vehicle_fines.vehicle_id', $dto->vehicleIds);
+        })
+        ->join('vehicles', 'vehicles.id', '=', 'vehicle_fines.vehicle_id')
+        ->join('drivers', 'drivers.id', '=', 'vehicle_fines.driver_id')
+        ->select(['drivers.id', 'drivers.driver_name', 'vehicle_fines.vehicle_fine_amount', 'vehicle_fines.vehicle_id', 'vehicle_fines.driver_id', 'vehicle_fines.vehicle_fine_date', 'vehicle_fines.vehicle_fine_level', 'vehicle_fines.vehicle_fine_notes'])
+        ->selectRaw('SUM(vehicle_fines.vehicle_fine_amount) as total_fines, SUM(vehicle_fines.vehicle_fine_points) as total_points')
+        ->groupBy(['drivers.id', 'drivers.driver_name', 'vehicle_fines.vehicle_fine_amount', 'vehicle_fines.vehicle_id', 'vehicle_fines.driver_id', 'vehicle_fines.vehicle_fine_date', 'vehicle_fines.vehicle_fine_level', 'vehicle_fines.vehicle_fine_notes'])
+        ->orderBy('total_fines', 'desc');
     }
 }
