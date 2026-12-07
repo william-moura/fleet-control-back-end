@@ -14,20 +14,7 @@ class MonthlyFuelCost implements ReportContract
         if (!$dto->startDate || !$dto->endDate) {
             throw new \Exception('Data de início e fim são obrigatórias');
         }
-        $result = FuelSupplier::query()
-            ->join('vehicles AS v', 'v.id', '=', 'fuel_suppliers.vehicle_id')
-            ->when($dto->startDate, function($query) use ($dto) {
-                $query->whereBetween('fuel_supplier_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
-            })
-            ->when($dto->vehicleIds !== null && count($dto->vehicleIds) > 0, function($query) use ($dto) {
-                $query->whereIn('v.id', $dto->vehicleIds);
-            })
-            ->selectRaw('DATE_FORMAT(fuel_supplier_date, "%m/%Y") as month')
-            ->selectRaw('v.id as vehicle_id')
-            ->selectRaw('SUM(fuel_supplier_total) as total_cost')
-            ->selectRaw('CONCAT(v.vehicle_plate, " - ", v.vehicle_model) as vehicle')
-            ->orderBy('month', 'asc')
-            ->groupBy(['month', 'vehicle_id'])
+        $result = $this->getQuery($dto)
             ->get()
             ->map(fn(object $fuelSupplier) => [
                 'month' => $fuelSupplier->month,
@@ -52,7 +39,7 @@ class MonthlyFuelCost implements ReportContract
     }
     public function getContador(GenerateReportDTO $dto): ?int
     {
-        return null;
+        return $this->getQuery($dto)->count();
     }
     public function getTitleContador(): ?string
     {
@@ -60,10 +47,28 @@ class MonthlyFuelCost implements ReportContract
     }
     public function getTotal(GenerateReportDTO $dto): ?float
     {
-        return null;
+        return $this->getQuery($dto)->sum('total_cost');
     }
     public function getTitleTotal(): ?string
     {
-        return null;
+        return 'Total de custo de abastecimentos';
+    }
+
+    private function getQuery(GenerateReportDTO $dto): \Illuminate\Database\Query\Builder
+    {
+        return FuelSupplier::query()
+            ->join('vehicles AS v', 'v.id', '=', 'fuel_suppliers.vehicle_id')
+            ->when($dto->startDate, function($query) use ($dto) {
+                $query->whereBetween('fuel_supplier_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
+            })
+            ->when($dto->vehicleIds !== null && count($dto->vehicleIds) > 0, function($query) use ($dto) {
+                $query->whereIn('v.id', $dto->vehicleIds);
+            })
+            ->selectRaw('DATE_FORMAT(fuel_supplier_date, "%m/%Y") as month')
+            ->selectRaw('v.id as vehicle_id')
+            ->selectRaw('SUM(fuel_supplier_total) as total_cost')
+            ->selectRaw('CONCAT(v.vehicle_plate, " - ", v.vehicle_model) as vehicle')
+            ->orderBy('month', 'asc')
+            ->groupBy(['month', 'vehicle_id']);
     }
 }

@@ -11,14 +11,7 @@ class DriverGeneralReport implements ReportContract
 {
     public function getDados(GenerateReportDTO $dto): Collection
     {
-        $result = Driver::query()
-            ->with(['vehicles', 'vehicleFines', 'trips'])
-            ->when($dto->startDate, function($query) use ($dto) {
-                $query->whereBetween('driver_admission_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
-            })
-            ->when($dto->driverId !== null, function($query) use ($dto) {
-                $query->where('drivers.id', $dto->driverId);
-            })
+        $result = $this->getQuery($dto)
             ->get()
             ->map(fn(Driver $driver) => [
                 'driver' => $driver->driver_name,
@@ -51,7 +44,7 @@ class DriverGeneralReport implements ReportContract
     }
     public function getContador(GenerateReportDTO $dto): ?int
     {
-        return Driver::count();
+        return $this->getQuery($dto)->count();
     }
     public function getTitleContador(): ?string
     {
@@ -59,10 +52,21 @@ class DriverGeneralReport implements ReportContract
     }
     public function getTotal(GenerateReportDTO $dto): ?float
     {
-        return null;
+        return $this->getQuery($dto)->sum('total_fines');
     }
     public function getTitleTotal(): ?string
     {
-        return null;
+        return 'Total de multas';
+    }
+    private function getQuery(GenerateReportDTO $dto): \Illuminate\Database\Query\Builder
+    {
+        return Driver::query()
+        ->with(['vehicles', 'vehicleFines', 'trips'])
+        ->when($dto->startDate, function($query) use ($dto) {
+            $query->whereBetween('driver_admission_date', [$dto->startDate->format('Y-m-d'), $dto->endDate->format('Y-m-d')]);
+        })
+        ->when($dto->driverId !== null, function($query) use ($dto) {
+            $query->where('drivers.id', $dto->driverId);
+        });
     }
 }

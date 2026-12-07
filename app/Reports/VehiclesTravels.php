@@ -45,11 +45,11 @@ class VehiclesTravels implements ReportContract
     }
     public function getContador(GenerateReportDTO $dto): ?int
     {
-        return $this->buildQuery($dto)->sum('distancia_Km');
+        return $this->buildQuery($dto)->count();
     }
     public function getTitleContador(): ?string
     {
-        return 'Total de Kms percorridos';
+        return 'Total de viagens';
     }
 
     private function buildQuery(GenerateReportDTO $dto): Builder
@@ -73,7 +73,7 @@ class VehiclesTravels implements ReportContract
     }
     public function getTotal(GenerateReportDTO $dto): ?float
     {
-        return null;
+        return $this->buildQuery($dto)->sum('distancia_Km');
     }
     public function getTitleTotal(): ?string
     {
