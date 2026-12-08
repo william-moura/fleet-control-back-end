@@ -44,4 +44,9 @@ class Viagem extends Model
     {
         return $this->belongsTo(Driver::class);
     }
+
+    public function secretaria(): BelongsTo
+    {
+        return $this->belongsTo(Secretaria::class);
+    }
 }

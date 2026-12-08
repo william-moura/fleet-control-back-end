@@ -18,6 +18,7 @@ class CreateViagemDTO
         public string $enderecoDestino,
         public ?string $distanceKm,
         public ?string $travelTime,
+        public ?int $secretariaId,
     ) {
     }
 
@@ -34,6 +35,7 @@ class CreateViagemDTO
             enderecoDestino: $request->string('destination')->toString(),
             distanceKm: $request->string('distanceKm')->toString(),
             travelTime: $request->string('travelTime')->toString(),
+            secretariaId: $request->integer('secretariaId'),
         );
     }
 
@@ -50,6 +52,7 @@ class CreateViagemDTO
             'viagem_endereco_destino' => $this->enderecoDestino,
             'distancia_Km' => $this->distanceKm,
             'tempo_viagem' => $this->travelTime,
+            'secretaria_id' => $this->secretariaId,
         ];
     }
 }

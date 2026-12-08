@@ -26,6 +26,7 @@ class CreateViagemRequest extends FormRequest
             'odometerEntry' => ['required', 'numeric', 'min:0'],
             'distanceKm' => ['nullable', 'string'],
             'travelTime' => ['nullable', 'string'],
+            'secretariaId' => ['nullable', 'integer'],
         ];
     }
 
