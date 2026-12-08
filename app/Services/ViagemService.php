@@ -34,7 +34,7 @@ class ViagemService
     {
         return DB::transaction(function () use ($dto) {
             $viagem = Viagem::create($dto->toArray());
-            $viagem->load(['vehicle', 'driver']);
+            $viagem->load(['vehicle', 'driver', 'secretaria']);
 
             return ViagemResponseDTO::fromEntity($viagem);
         });
