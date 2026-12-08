@@ -21,6 +21,7 @@ class Viagem extends Model
         'viagem_odometro_chegada',
         'viagem_endereco_origem',
         'viagem_endereco_destino',
+        'secretaria_id',
         'distancia_Km',
         'tempo_viagem',
     ];
